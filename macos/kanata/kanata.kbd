@@ -1,0 +1,129 @@
+;; Kanata configuration mirroring Sofle RGB (macOS) QMK keymap
+;; Parity with:
+;;   - Home Row Mods (GACS): A/Cmd 180ms, S/Opt 200ms, D/Ctrl 200ms, F/Shift 120ms
+;;                           J/Shift 120ms, K/Ctrl 200ms, L/Opt 200ms, ;/Cmd 180ms
+;;   - CHORDAL_HOLD + PERMISSIVE_HOLD: defhands + tap-hold-opposite-hand-release
+;;   - FLOW_TAP_TERM 150ms: tap-hold-require-prior-idle 150 (0 on thumb layer keys)
+;;   - Caps Word: tap lctl -> caps-word-toggle 5000
+;;   - Layers: qwerty, lower (lmet hold), raise (rmet hold), numpad (lalt/ralt hold),
+;;             adjust (lower + raise), fn_row (fn hold: restores F1-F12, Del, Home/PgDn/PgUp/End)
+;;
+;; Emergency exit chord (physical keys): lctl + spc + esc
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+  tap-hold-require-prior-idle 150
+  macos-dev-names-include (
+    "Apple Internal Keyboard / Trackpad"
+  )
+)
+
+;; Left / right hand definitions for CHORDAL_HOLD parity;
+;; thumbs, arrows, and fn are omitted (unknown-hand) so they chord freely with either hand.
+(defhands
+  (left  grv 1 2 3 4 5 tab q w e r t caps a s d f g lsft z x c v b)
+  (right 6 7 8 9 0 - = bspc y u i o p [ ] \ h j k l ; ' ret n m , . / rsft)
+)
+
+(defsrc
+  esc  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  fn   lctl lalt lmet           spc            rmet ralt left down up   rght
+)
+
+(defalias
+  ;; Home Row Mods (GACS)
+  h_a (tap-hold-opposite-hand-release 180 a lmet (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_s (tap-hold-opposite-hand-release 200 s lalt (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_d (tap-hold-opposite-hand-release 200 d lctl (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_f (tap-hold-opposite-hand-release 120 f lsft (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+
+  h_j (tap-hold-opposite-hand-release 120 j rsft (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_k (tap-hold-opposite-hand-release 200 k rctl (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_l (tap-hold-opposite-hand-release 200 l lalt (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+  h_; (tap-hold-opposite-hand-release 180 ; rmet (same-hand tap) (unknown-hand hold) (timeout hold) (require-prior-idle 150))
+
+  ;; Thumb & outer keys (require-prior-idle 0 so layers activate immediately after typing)
+  fnl    (tap-hold-release 200 200 fn (layer-while-held fn_row) (require-prior-idle 0))
+  cw_ctl (tap-hold-release 200 200 (caps-word-toggle 5000) lctl (require-prior-idle 0))
+  num_l  (tap-hold-release 200 200 lalt (layer-while-held numpad) (require-prior-idle 0))
+  low_t  (tap-hold-release 200 200 lmet (layer-while-held lower) (require-prior-idle 0))
+  rai_t  (tap-hold-release 200 200 rmet (layer-while-held raise) (require-prior-idle 0))
+  num_r  (tap-hold-release 200 200 bspc (layer-while-held numpad) (require-prior-idle 0))
+  adj    (layer-while-held adjust)
+
+  ;; Shifted / modified shortcuts
+  und    S--
+  pls    S-=
+  pip    S-\
+  tld    S-grv
+  lcb    S-[
+  rcb    S-]
+  dqt    S-'
+  lab    S-,
+  rab    S-.
+  cln    S-;
+  qst    S-/
+  ss4    M-S-4
+  ss5    M-S-5
+  mctl   C-up
+)
+
+(deflayer qwerty
+  esc  brdn    bru    @mctl  sls    dtn    dnd    prev   pp     next   mute   vold   volu
+  grv  1       2      3      4      5      6      7      8      9      0      -      =      bspc
+  tab  q       w      e      r      t      y      u      i      o      p      [      ]      \
+  esc  @h_a    @h_s   @h_d   @h_f   g      h      @h_j   @h_k   @h_l   @h_;   '      ret
+  lsft z       x      c      v      b      n      m      ,      .      /      rsft
+  @fnl @cw_ctl @num_l @low_t               spc                  @rai_t @num_r left   down   up     rght
+)
+
+(deflayer lower
+  _    _    _      _      _      _      _      _      _      _      _      _      _
+  _    _    _      _      _      _      _      _      _      _      _      _      _      del
+  _    M-0  M-left M-down M-up   M-rght A-left M-left M-rght A-rght XX     _      _      @ss4
+  _    A-bspc left down   up     rght   left   down   up     rght   A-del  @ss5   _
+  _    lmet lalt   lctl   lsft   XX     home   pgdn   pgup   end    bspc   del
+  _    _    _      _                    _                    @adj   _      _      _      _      _
+)
+
+(deflayer raise
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  @tld S-1  S-2  S-3  S-4  S-5  S-6  S-7  S-8  S-9  S-0  _    _    @und
+  _    grv  [    ]    S-4  S-7  XX   -    @und =    @pls _    _    @pip
+  _    S-9  S-0  =    @pls -    S-6  @lcb @rcb S-9  S-0  @dqt _
+  _    \    @pip @lab @rab @cln S-8  [    ]    @lab @rab @qst
+  _    _    _    @adj           _              _    _    _    _    _    _
+)
+
+(deflayer numpad
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  XX   XX   XX   f10  f11  f12  kp+  XX   XX   XX   XX   XX   XX   bspc
+  XX   XX   XX   f7   f8   f9   kp-  kp7  kp8  kp9  =    XX   XX   XX
+  _    lsft lalt f4   f5   f6   kp*  kp4  kp5  kp6  kp0  XX   _
+  _    lmet lctl f1   f2   f3   kp/  kp1  kp2  kp3  kp.  XX
+  _    _    _    _              _              _    _    _    _    _    _
+)
+
+(deflayer adjust
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  XX   XX   XX   brdn bru  XX   XX   brdn bru  XX   XX   XX   XX   XX
+  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  _    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   _
+  _    volu mute vold prev next XX   prev next vold mute volu
+  _    _    _    _              pp             _    _    _    _    _    _
+)
+
+;; Restores macOS fn + F-row / navigation behavior when grabbing Apple Internal Keyboard
+(deflayer fn_row
+  _    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  _    _    _    _    _    _    _    _    _    _    _    _    _    del
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _              _              _    _    home pgdn pgup end
+)

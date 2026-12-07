@@ -1,0 +1,47 @@
+{
+    "global": { "show_in_menu_bar": false },
+    "profiles": [
+        {
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "Teclas de volumen -> LG UltraGear (DDC m1ddc)",
+                        "manipulators": [
+                            {
+                                "from": { "consumer_key_code": "volume_decrement" },
+                                "to": [{ "shell_command": "/opt/homebrew/bin/m1ddc display edid=1E6D905C-0000-0000-0522-010380351E78 chg volume -5" }],
+                                "type": "basic"
+                            },
+                            {
+                                "from": { "consumer_key_code": "volume_increment" },
+                                "to": [{ "shell_command": "/opt/homebrew/bin/m1ddc display edid=1E6D905C-0000-0000-0522-010380351E78 chg volume +5" }],
+                                "type": "basic"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "devices": [
+                {
+                    "identifiers": {
+                        "is_built_in_keyboard": true,
+                        "is_keyboard": true
+                    },
+                    "ignore": true
+                },
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "is_pointing_device": true,
+                        "product_id": 647,
+                        "vendor_id": 64562
+                    },
+                    "ignore": false
+                }
+            ],
+            "name": "Default profile",
+            "selected": true,
+            "virtual_hid_keyboard": { "keyboard_type_v2": "iso" }
+        }
+    ]
+}
