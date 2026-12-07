@@ -12,7 +12,7 @@ if [[ ! -r $hex ]]; then
 fi
 
 if ! command -v avrdude >/dev/null 2>&1; then
-    echo "Falta avrdude. En Arch: sudo pacman -S avrdude" >&2
+    echo "Falta avrdude. En macOS: brew install avrdude" >&2
     exit 1
 fi
 
@@ -23,7 +23,11 @@ MSG
 
 dev=""
 for _ in $(seq 1 300); do
-    dev=$(ls -t /dev/ttyACM* 2>/dev/null | head -n1 || true)
+    if [[ $(uname -s) == "Darwin" ]]; then
+        dev=$(ls -t /dev/cu.usbmodem* 2>/dev/null | head -n1 || true)
+    else
+        dev=$(ls -t /dev/ttyACM* 2>/dev/null | head -n1 || true)
+    fi
     [[ -n $dev ]] && break
     printf '.'
     sleep 1

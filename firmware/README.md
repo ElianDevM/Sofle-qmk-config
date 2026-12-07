@@ -3,13 +3,13 @@
 - Archivo: `sofle_rev1_elianSofle.hex`
 - Teclado: `sofle/rev1`
 - Keymap: `elianSofle`
-- Código: el de este repo (commit `437cc89`; el fuente del keymap no cambió después)
-- Tamaño: 28 492 / 28 672 bytes (99,4 %, 180 libres)
-- SHA256: `d6014345f6f4f9552b10ad5931390c128d61208495801033329ea65672081d3f`
+- Código: rama `macos` de este repo
+- Tamaño: 27 444 / 28 672 bytes (95,7 %, 1 228 libres; RAM 1 994 / 2 560 bytes, 77,9 %)
+- SHA256: `562b0a06e0d8d1bed80408553e6c772406e783fe04fd090869a4d1cc7a2e136a`
 
 ## Flashear en otro equipo (sin compilar)
 
-Requisitos: `avrdude` (Arch: `sudo pacman -S avrdude`).
+Requisitos: `avrdude` (macOS: `brew install avrdude`).
 
 1. Desconecta el cable TRRS.
 2. Conecta por USB **solo la mitad que vas a flashear**.
@@ -23,10 +23,10 @@ Requisitos: `avrdude` (Arch: `sudo pacman -S avrdude`).
    (o mantén `Lower + Raise` y pulsa la tecla superior derecha si tienes las dos mitades unidas por TRRS).
 5. Repite los pasos 1-4 con la otra mitad.
 
-También puedes hacerlo a mano si el bootloader ya está en `/dev/ttyACM0`:
+También puedes hacerlo a mano si el bootloader ya está en `/dev/cu.usbmodemXXXX`:
 
 ```bash
-avrdude -p atmega32u4 -c avr109 -P /dev/ttyACM0 \
+avrdude -p atmega32u4 -c avr109 -P /dev/cu.usbmodemXXXX \
   -U flash:w:firmware/sofle_rev1_elianSofle.hex
 ```
 
@@ -37,7 +37,7 @@ avrdude -p atmega32u4 -c avr109 -P /dev/ttyACM0 \
 
 ```bash
 cd firmware
-sha256sum -c SHA256SUMS
+shasum -a 256 -c SHA256SUMS
 ```
 
 ## Recompilar desde el código
@@ -46,5 +46,6 @@ Consulta la sección **Compilar** del `readme.md` principal. El `.hex` se genera
 
 ```bash
 avr-objcopy -O ihex -R .eeprom \
-  /tmp/sofle-build/sofle_rev1_elianSofle.elf firmware/sofle_rev1_elianSofle.hex
+  /tmp/sofle-build/sofle_rev1_elianSofle.elf \
+  keyboards/sofle/keymaps/elianSofle/firmware/sofle_rev1_elianSofle.hex
 ```
