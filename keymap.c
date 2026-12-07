@@ -23,79 +23,90 @@ enum sofle_layers { _QWERTY = 0, _LOWER, _RAISE, _ADJUST, _NUMPAD };
 
 enum custom_keycodes { KC_LOWER = SAFE_RANGE, KC_RAISE };
 
+// Home Row Mods (GACS order for macOS) and thumb layer-tap
+#define HRM_A    LGUI_T(KC_A)
+#define HRM_S    LALT_T(KC_S)
+#define HRM_D    LCTL_T(KC_D)
+#define HRM_F    LSFT_T(KC_F)
+#define HRM_J    RSFT_T(KC_J)
+#define HRM_K    RCTL_T(KC_K)
+#define HRM_L    LALT_T(KC_L)
+#define HRM_SCLN RGUI_T(KC_SCLN)
+#define NUM_BSPC LT(_NUMPAD, KC_BSPC)
+
 #ifdef RGB_MATRIX_ENABLE
 static bool rgb_adjust_dirty = false;
 #endif
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     /*
-     * QWERTY
+     * QWERTY (macOS + Home Row Mods GACS)
      * ,-------------------------------------------.                  ,-----------------------------------------.
-     * | Compose |  1  |  2  |  3  |  4  |  5  |                  |  6  |  7  |  8  |  9  |  0  | Bspc |
+     * |   `   |  1  |  2  |  3  |  4  |  5  |                  |  6  |  7  |  8  |  9  |  0  | Bspc |
      * |--------+------+------+------+------+------|                  |------+------+------+------+------+------|
-     * |   TAB  |   Q  |   W  |   E  |   R  |   T  |                  |   Y  |   U  |   I  |   O  |   P  |  `   |
+     * |   TAB  |   Q  |   W  |   E  |   R  |   T  |                  |   Y  |   U  |   I  |   O  |   P  |  \   |
      * |--------+------+------+------+------+------|                  |------+------+------+------+------+------|
-     * |CTRL-ESC|   A  |   S  |   D  |   F  |   G  |-------.  ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
-     * |--------+------+------+------+------+------|Middle |  |Ctrl(F)|------+------+------+------+------+------|
-     * |  LSFT  |   Z  |   X  |   C  |   V  |   B  |-------|  |-------|   N  |   M  |   ,  |   .  |   /  | RSFT |
+     * |  ESC   | A/⌘  | S/⌥  | D/⌃  | F/⇧  |   G  |-------.  ,-------|   H  | J/⇧  | K/⌃  | L/⌥  | ;/⌘  |  '   |
+     * |--------+------+------+------+------+------|Middle |  |Cmd(F) |------+------+------+------+------+------|
+     * |  LSFT  |   Z  |   X  |   C  |   V  |   B  |-------|  |-------|   N  |   M  |  ,  |  .  |  /  | LAlt |
      * `-----------------------------------------/        /    \      \`-----------------------------------------/'
-     *           |CapsWd| WIN | LAlt |LOWER |  / Space  /       \Enter \ |RAISE |NUMPAD| RAlt | Menu |
-     *           |      |     |      |      |/       /          \      \|      |      |      |      |
+     *           |CapsWd| Cmd  |NUMPAD|LOWER |  / Space  /       \Enter \ |RAISE |Bsp/N | Del  |Hyper |
+     *           |      |      |      |      |/       /          \      \|      |      |      |      |
      *           `----------------------------------'             '------''---------------------------'
      */
     [_QWERTY] = LAYOUT(
         //,------------------------------------------------.                    ,---------------------------------------------------.
-        KC_CAPS, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_BSPC,
+        KC_GRV, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_BSPC,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_GRV,
+        KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSLS,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        LCTL_T(KC_ESC), KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
+        KC_ESC, HRM_A, HRM_S, HRM_D, HRM_F, KC_G, KC_H, HRM_J, HRM_K, HRM_L, HRM_SCLN, KC_QUOT,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, MS_BTN3, C(KC_F), KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT,
+        KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, MS_BTN3, G(KC_F), KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_LALT,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        CW_TOGG, GUI_T(KC_ENT), KC_LALT, KC_LOWER, KC_SPC, GUI_T(KC_ENT), KC_RAISE, MO(_NUMPAD), KC_RALT, KC_APP
+        CW_TOGG, KC_LGUI, MO(_NUMPAD), KC_LOWER, KC_SPC, KC_ENT, KC_RAISE, NUM_BSPC, KC_DEL, KC_HYPR
         //            \--------+--------+--------+---------+-------|   |--------+---------+--------+---------+-------/
         ),
 
-    /* LOWER - navegacion y edicion
+    /* LOWER - navegacion estilo Vim y edicion (macOS)
      * ,-----------------------------------------.                    ,-----------------------------------------.
      * | trans|  1  |  2  |  3  |  4  |  5  |                    |  6  |  7  |  8  |  9  |  0  |Delete|
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | trans|C+Hm |C+End |C+S < |C+S > | C+0  |                    |      | Home |  Up  |  End |      | Ps Cr|
+     * | trans| G+0  | G+<  | G+Dn | G+Up | G+>  |                    | Opt< | G+<  | G+>  | Opt> |      |GS+4  |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | trans|C+Bsp |C+Del |      |      |      |-------.    ,-------|Ctrl <| Left | Down | Right|Ctrl >|Insert|
-     * |------+------+------+------+------+------|C+W key|    |C+T key|------+------+------+------+------+------|
-     * | trans|      |      |      |      |      |-------|    |-------|      | BCSP |      |  DEL |      |      |
+     * | trans|A+Bsp | Left | Down |  Up  |Right |-------.    ,-------| Left | Down |  Up  |Right |A+Del |GS+5  |
+     * |------+------+------+------+------+------|G+W key|    |G+T key|------+------+------+------+------+------|
+     * | trans|  ⌘   |  ⌥   |  ⌃   |  ⇧   |      |-------|    |-------| Home | PgDn | PgUp | End  | Bspc | Del  |
      * `-----------------------------------------/       /     \      \-----------------------------------------'
-     *            |      |      | LAlt |LOWER | / Space /       \Enter \ |RAISE |NUMPAD| RAlt | Menu |
+     *            |      |      |NUMPAD|LOWER | / Space /       \Enter \ |RAISE |Bsp/N | Del  |Hyper |
      *            |      |      |      |      |/       /         \      \|      |      |      |      |
      *            `----------------------------------'           '------''---------------------------'
      */
     [_LOWER] = LAYOUT(
         //,------------------------------------------------.                    ,---------------------------------------------------.
-        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_DEL,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_DEL,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, C(KC_HOME), C(KC_END), C(LSFT(KC_LEFT)), C(LSFT(KC_RGHT)), C(KC_0), KC_NO, KC_HOME, KC_UP, KC_END, KC_NO, KC_PSCR,
+        KC_TRNS, G(KC_0), G(KC_LEFT), G(KC_DOWN), G(KC_UP), G(KC_RGHT), A(KC_LEFT), G(KC_LEFT), G(KC_RGHT), A(KC_RGHT), KC_NO, G(S(KC_4)),
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, C(KC_BSPC), C(KC_DEL), KC_NO, KC_NO, KC_NO, LCTL(KC_LEFT), KC_LEFT, KC_DOWN, KC_RGHT, LCTL(KC_RGHT), KC_INS,
+        KC_TRNS, A(KC_BSPC), KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, A(KC_DEL), G(S(KC_5)),
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, C(KC_W), C(KC_T), KC_NO, KC_BSPC, KC_NO, KC_DEL, KC_NO, KC_NO,
+        KC_TRNS, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, KC_NO, G(KC_W), G(KC_T), KC_HOME, KC_PGDN, KC_PGUP, KC_END, KC_BSPC, KC_DEL,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
         //            \--------+--------+--------+---------+-------|   |--------+---------+--------+---------+-------/
         ),
 
-    /* RAISE - simbolos en la mano izquierda
+    /* RAISE - simbolos (izquierda rapida + derecha alineada US)
      * ,-----------------------------------------.                    ,-----------------------------------------.
      * |   ~  |  !  |  @  |  #  |  $  |  %  |                    |  ^  |  &  |  *  |  (  |  )  |   _  |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | trans|  {  |  }  |  [  |  ]  |  *  |                    |      |      |      |      |      |      |
+     * | trans|  `  |  [  |  ]  |  $  |  &  |                    |      |  -  |  _  |  =  |  +  |  |   |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | trans|  (  |  )  |  =  |  +  |  -  |-------.    ,-------|      |      |      |      |      |      |
-     * |------+------+------+------+------+------|  ? key|    |C+S key|------+------+------+------+------+------|
-     * | trans|  \  |  |  |  <  |  >  |  :  |-------|    |-------|      |      |      |      |      |      |
+     * | trans|  (  |  )  |  =  |  +  |  -  |-------.    ,-------|  ^  |  {  |  }  |  (  |  )  |  "   |
+     * |------+------+------+------+------+------|  ? key|    |G+S key|------+------+------+------+------+------|
+     * | trans|  \  |  |  |  <  |  >  |  :  |-------|    |-------|  *  |  [  |  ]  |  <  |  >  |  ?   |
      * `-----------------------------------------/       /     \      \-----------------------------------------'
-     *            |      |      | LAlt |LOWER | / Space /       \Enter \ |RAISE |NUMPAD| RAlt | Menu |
+     *            |      |      |NUMPAD|LOWER | / Space /       \Enter \ |RAISE |Bsp/N | Del  |Hyper |
      *            |      |      |      |      |/       /         \      \|      |      |      |      |
      *            `----------------------------------'           '------''---------------------------'
      */
@@ -103,67 +114,67 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //,------------------------------------------------.                    ,---------------------------------------------------.
         KC_TILD, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_UNDS,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_LCBR, KC_RCBR, KC_LBRC, KC_RBRC, KC_ASTR, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_TRNS, KC_GRV, KC_LBRC, KC_RBRC, KC_DLR, KC_AMPR, KC_NO, KC_MINS, KC_UNDS, KC_EQL, KC_PLUS, KC_PIPE,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_LPRN, KC_RPRN, KC_EQL, KC_PLUS, KC_MINS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_TRNS, KC_LPRN, KC_RPRN, KC_EQL, KC_PLUS, KC_MINS, KC_CIRC, KC_LCBR, KC_RCBR, KC_LPRN, KC_RPRN, KC_DQUO,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_BSLS, KC_PIPE, KC_LABK, KC_RABK, KC_COLN, KC_QUES, C(KC_S), KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_TRNS, KC_BSLS, KC_PIPE, KC_LABK, KC_RABK, KC_COLN, KC_QUES, G(KC_S), KC_ASTR, KC_LBRC, KC_RBRC, KC_LABK, KC_RABK, KC_QUES,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
         //            \--------+--------+--------+---------+-------|   |--------+---------+--------+---------+-------/
         ),
 
-    /* ADJUST - RGB y boot
+    /* ADJUST - RGB simetrico, brillo, media y boot
      * ,-----------------------------------------.                    ,-----------------------------------------.
-     * |      |      |      | bri ^|      |      |                    |      |      |      |      |      | BOOT |
+     * |      |      |      | bri v| bri ^|      |                    |      | bri v| bri ^|      |      |      |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * |      |      |      | bri v|      |      |                    |      |      |      |      |      |      |
+     * | BOOT | spd ^| sat ^| hue ^| val ^| Tog  |                    | Tog  | val ^| hue ^| sat ^| spd ^| BOOT |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | hue ^|sat ^ | bri ^|      |      |      |-------.    ,-------|      |      |      |      |      |      |
+     * |EE_CLR| spd v| sat v| hue v| val v| Next |-------.    ,-------| Next | val v| hue v| sat v| spd v|EE_CLR|
      * |------+------+------+------+------+------|Nxt mod|    | Toggle|------+------+------+------+------+------|
-     * | hue v|sat v | bri v|      |      |      |-------|    |-------|      |      |      |      |      |      |
+     * | Vol^ | Mute | Vol v| Prev | Next |      |-------|    |-------|      | Prev | Next | Vol v| Mute | Vol^ |
      * `-----------------------------------------/       /     \      \-----------------------------------------'
-     *            |      |      | LAlt |LOWER | / Space /       \Enter \ |RAISE |NUMPAD| RAlt | Menu |
+     *            |      |      |NUMPAD|LOWER | / Play  /       \ Stop \ |RAISE |Bsp/N | Del  |Hyper |
      *            |      |      |      |      |/       /         \      \|      |      |      |      |
      *            `----------------------------------'           '------''---------------------------'
      */
     [_ADJUST] = LAYOUT(
         //,------------------------------------------------.                    ,---------------------------------------------------.
-        KC_NO, KC_NO, KC_NO, KC_BRIU, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, QK_BOOT,
+        KC_NO, KC_NO, KC_NO, KC_BRID, KC_BRIU, KC_NO, KC_NO, KC_BRID, KC_BRIU, KC_NO, KC_NO, KC_NO,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_NO, KC_NO, KC_NO, KC_BRID, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        QK_BOOT, UG_SPDU, UG_SATU, UG_HUEU, UG_VALU, UG_TOGG, UG_TOGG, UG_VALU, UG_HUEU, UG_SATU, UG_SPDU, QK_BOOT,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        UG_HUEU, UG_SATU, UG_VALU, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        EE_CLR, UG_SPDD, UG_SATD, UG_HUED, UG_VALD, UG_NEXT, UG_NEXT, UG_VALD, UG_HUED, UG_SATD, UG_SPDD, EE_CLR,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        UG_HUED, UG_SATD, UG_VALD, KC_NO, KC_NO, KC_NO, UG_NEXT, UG_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_VOLU, KC_MUTE, KC_VOLD, KC_MPRV, KC_MNXT, KC_NO, UG_NEXT, UG_TOGG, KC_NO, KC_MPRV, KC_MNXT, KC_VOLD, KC_MUTE, KC_VOLU,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_MPLY, KC_MSTP, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
         //            \--------+--------+--------+---------+-------|   |--------+---------+--------+---------+-------/
         ),
 
-    /* NUMPAD - F1-F12, numeros y media
+    /* NUMPAD - F1-F12 + mods, numeros 3x3 alineados y operadores
      * ,-----------------------------------------.                    ,-----------------------------------------.
-     * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |                    |      |      |      |      |      |   +  |
+     * |      |      |      |  F10 |  F11 |  F12 |                    |   +  |      |      |      |      | Bspc |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * |  F7  |  F8  |  F9  |  F10 |  F11 |  F12 |                    | Mute |   7  |   8  |   9  |      |   -  |
+     * |      |      |      |  F7  |  F8  |  F9  |                    |   -  |   7  |   8  |   9  |   =  |      |
      * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
-     * | trans|      |      |      |      |      |-------.    ,-------|  Ent |   4  |   5  |   6  |   .  |   *  |
+     * | trans|  ⇧   |  ⌥   |  F4  |  F5  |  F6  |-------.    ,-------|   *  |   4  |   5  |   6  |   0  |      |
      * |------+------+------+------+------+------|Mute key|   |Play key|------+------+------+------+------+------|
-     * | trans|      |      |      |      |      |-------|    |-------|      |   0  |   1  |   2  |   3  |   /  |
+     * | trans|  ⌘   |  ⌃   |  F1  |  F2  |  F3  |-------|    |-------|   /  |   1  |   2  |   3  |   .  |      |
      * `-----------------------------------------/       /     \      \-----------------------------------------'
-     *            |      |      | LAlt |LOWER | / Space /       \Enter \ |RAISE |NUMPAD| RAlt | Menu |
+     *            |      |      |NUMPAD|LOWER | / Space /       \Enter \ |RAISE |Bsp/N | Del  |Hyper |
      *            |      |      |      |      |/       /         \      \|      |      |      |      |
      *            `----------------------------------'           '------''---------------------------'
      */
     [_NUMPAD] = LAYOUT(
         //,------------------------------------------------.                    ,---------------------------------------------------.
-        KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_PPLS,
+        KC_NO, KC_NO, KC_NO, KC_F10, KC_F11, KC_F12, KC_PPLS, KC_NO, KC_NO, KC_NO, KC_NO, KC_BSPC,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, KC_F12, KC_MUTE, KC_P7, KC_P8, KC_P9, KC_NO, KC_PMNS,
+        KC_NO, KC_NO, KC_NO, KC_F7, KC_F8, KC_F9, KC_PMNS, KC_P7, KC_P8, KC_P9, KC_EQL, KC_NO,
         //|------+-------+--------+--------+--------+------|                   |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_PENT, KC_P4, KC_P5, KC_P6, KC_PDOT, KC_PAST,
+        KC_TRNS, KC_LSFT, KC_LALT, KC_F4, KC_F5, KC_F6, KC_PAST, KC_P4, KC_P5, KC_P6, KC_P0, KC_NO,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
-        KC_TRNS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_MUTE, KC_MPLY, KC_NO, KC_P0, KC_P1, KC_P2, KC_P3, KC_PSLS,
+        KC_TRNS, KC_LGUI, KC_LCTL, KC_F1, KC_F2, KC_F3, KC_MUTE, KC_MPLY, KC_PSLS, KC_P1, KC_P2, KC_P3, KC_PDOT, KC_NO,
         //|------+-------+--------+--------+--------+------|  ===  |   |  ===  |--------+-------+--------+--------+--------+---------|
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
         //            \--------+--------+--------+---------+-------|   |--------+---------+--------+---------+-------/
@@ -367,6 +378,35 @@ static void rgb_save_adjust_if_done(void) {
 }
 #endif
 
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case HRM_F:
+        case HRM_J:
+            return 120;
+        case HRM_A:
+        case HRM_SCLN:
+            return 180;
+        case HRM_S:
+        case HRM_D:
+        case HRM_K:
+        case HRM_L:
+            return 200;
+        default:
+            return TAPPING_TERM;
+    }
+}
+
+#ifdef CHORDAL_HOLD
+char chordal_hold_handedness(keypos_t key) {
+    // Exempt both thumb clusters so LT(_NUMPAD, KC_BSPC) and thumb keys can
+    // chord freely with keys on either half.
+    if (key.row == 4 || key.row == 9) {
+        return '*';
+    }
+    return key.row < MATRIX_ROWS / 2 ? 'L' : 'R';
+}
+#endif
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case KC_LOWER:
@@ -413,9 +453,9 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
                 break;
             case _RAISE:
                 if (clockwise) {
-                    tap_code16(C(KC_Z));
+                    tap_code16(G(KC_Z));
                 } else {
-                    tap_code16(C(KC_Y));
+                    tap_code16(G(S(KC_Z)));
                 }
                 break;
             case _NUMPAD:
@@ -439,9 +479,9 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
                 break;
             default: // _QWERTY
                 if (clockwise) {
-                    tap_code16(LALT(KC_TAB));
+                    tap_code16(G(KC_TAB));
                 } else {
-                    tap_code16(LALT(LSFT(KC_TAB)));
+                    tap_code16(G(S(KC_TAB)));
                 }
                 break;
         }
@@ -452,16 +492,16 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
         switch (layer) {
             case _LOWER:
                 if (clockwise) {
-                    tap_code(KC_PGUP);
+                    tap_code16(A(KC_DOWN));
                 } else {
-                    tap_code(KC_PGDN);
+                    tap_code16(A(KC_UP));
                 }
                 break;
             case _RAISE:
                 if (clockwise) {
-                    tap_code16(C(KC_EQL));
+                    tap_code16(G(KC_EQL));
                 } else {
-                    tap_code16(C(KC_MINS));
+                    tap_code16(G(KC_MINS));
                 }
                 break;
             case _NUMPAD:
@@ -504,10 +544,10 @@ typedef struct {
     uint8_t col;
 } led_pos_t;
 
-static const led_pos_t lower_markers[]  = {{4, 3}, {7, 4}, {7, 3}, {7, 2}};
+static const led_pos_t lower_markers[]  = {{4, 3}, {2, 2}, {2, 3}, {2, 4}, {2, 5}, {7, 5}, {7, 4}, {7, 3}, {7, 2}};
 static const led_pos_t raise_markers[]  = {{9, 3}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}};
-static const led_pos_t adjust_markers[] = {{4, 3}, {9, 3}, {5, 0}};
-static const led_pos_t numpad_markers[] = {{9, 2}, {6, 4}, {6, 2}, {8, 3}, {8, 1}};
+static const led_pos_t adjust_markers[] = {{4, 3}, {9, 3}, {1, 0}, {6, 0}};
+static const led_pos_t numpad_markers[] = {{4, 2}, {9, 2}, {6, 4}, {6, 2}, {8, 4}, {8, 2}, {7, 1}};
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state);
@@ -564,37 +604,4 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     return false;
 }
 
-#endif
-
-#ifdef RAW_ENABLE
-#    include "raw_hid.h"
-
-// Omarchy sends this packet over QMK Raw HID:
-//   byte 0: command (0xA1)
-//   byte 1: QMK hue (0-255)
-//   byte 2: saturation (0-255)
-//   byte 3: legacy value byte (ignored; user brightness is preserved)
-// Echo the packet so the host can verify that the keyboard handled it.
-void raw_hid_receive(uint8_t *data, uint8_t length) {
-    if (length < 3 || data[0] != 0xA1) {
-        return;
-    }
-
-    uint8_t current_mode       = rgb_matrix_get_mode();
-    uint8_t current_brightness = rgb_matrix_get_val();
-    HSV     current_hsv        = rgb_matrix_get_hsv();
-
-    // Persist the theme accent so a power cycle keeps the last colour instead
-    // of falling back to QMK's default red. The host resends the same packet
-    // on every theme change, so only write the EEPROM when it actually differs.
-    if (current_hsv.h != data[1] || current_hsv.s != data[2]) {
-        rgb_matrix_sethsv(data[1], data[2], current_brightness);
-    } else {
-        rgb_matrix_sethsv_noeeprom(data[1], data[2], current_brightness);
-    }
-    // Re-render immediately even when the selected effect is a static color.
-    rgb_matrix_mode_noeeprom(current_mode);
-
-    raw_hid_send(data, length);
-}
 #endif

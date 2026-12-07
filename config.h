@@ -20,6 +20,8 @@
 /* Select hand configuration */
 
 /// https://thomasbaart.nl/2018/12/01/reducing-firmware-size-in-qmk/
+#define LAYER_STATE_8BIT
+#define NO_ACTION_ONESHOT
 
 #define CUSTOM_FONT
 
@@ -34,6 +36,10 @@
 #    undef TAPPING_TERM
 #    define TAPPING_TERM 200
 #endif
+#define TAPPING_TERM_PER_KEY
+#define PERMISSIVE_HOLD
+#define CHORDAL_HOLD
+#define FLOW_TAP_TERM 150
 #define ENCODER_DIRECTION_FLIP
 
 #ifdef ENCODER_RESOLUTION
@@ -47,10 +53,6 @@
 
 /* ws2812 RGB LED */
 #define WS2812_DI_PIN D3
-
-/* Configuracion necesaria para OpenRGB */
-#define RAW_USAGE_PAGE 0xFF60
-#define RAW_USAGE_ID   0x61
 
 #ifdef RGB_MATRIX_ENABLE
 #    define RGB_MATRIX_KEYPRESSES  // reacts to keypresses
@@ -87,12 +89,13 @@
 // #    define ENABLE_RGB_MATRIX_DIGITAL_RAIN
 // #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE
 #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
-#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
-#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
+// Disabled extra reactive effects to leave ATmega32U4 flash headroom for HRM/tapping features.
+// #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
+// #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
 // #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
-#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
-#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
-#    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
+// #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
+// #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
+// #    define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
 // #   undef ENABLE_RGB_MATRIX_SPLASH
 // #   undef ENABLE_RGB_MATRIX_MULTISPLASH
 // #   undef ENABLE_RGB_MATRIX_SOLID_SPLASH
